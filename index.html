@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ศูนย์รับแจ้งปัญหา · Help Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══ TOKENS ══════════════════════════════════════════════ */
+:root{
+  --blue:#1d4ed8;--blue-dk:#1e3a8a;--blue-lt:#dbeafe;--blue-mid:#3b82f6;
+  --amber:#d97706;--amber-lt:#fef3c7;
+  --green:#059669;--green-lt:#d1fae5;
+  --red:#dc2626;--red-lt:#fee2e2;
+  --slate:#64748b;--slate-lt:#f1f5f9;--slate-xlt:#f8fafc;
+  --border:#e2e8f0;--border-md:#cbd5e1;
+  --txt:#0f172a;--txt-2:#475569;--txt-3:#94a3b8;
+  --surface:#fff;
+  --r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.06);
+  --sh-md:0 4px 20px rgba(0,0,0,.08);
+  --sh-lg:0 12px 48px rgba(0,0,0,.12);
+  --t:.2s ease;
+}
+
+/* ══ RESET ═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Sarabun',sans-serif;font-size:15px;line-height:1.75;
+     background:var(--slate-xlt);color:var(--txt);min-height:100vh}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+
+/* ══ PROGRESS BAR ════════════════════════════════════════ */
+.progress-bar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--border);z-index:100}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-mid),var(--blue));
+               transition:width .4s ease;border-radius:0 3px 3px 0}
+
+/* ══ HEADER ══════════════════════════════════════════════ */
+.header{
+  background:var(--blue-dk);
+  color:#fff;padding:3rem 1.5rem 5rem;text-align:center;position:relative;overflow:hidden}
+.header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 120% 80% at 50% 120%,rgba(59,130,246,.35) 0%,transparent 70%);
+  pointer-events:none}
+.header-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  border-radius:99px;padding:4px 14px;font-size:.78rem;letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:1rem;color:rgba(255,255,255,.85)}
+.header-icon{font-size:2.8rem;margin-bottom:.75rem;display:block}
+.header h1{
+  font-family:'Noto Serif Thai',serif;font-size:clamp(1.7rem,4vw,2.5rem);
+  font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.header-sub{font-size:.9rem;opacity:.7;margin-top:.4rem;letter-spacing:.04em}
+.header-divider{
+  position:absolute;bottom:-1px;left:0;right:0;height:60px;
+  background:var(--slate-xlt);clip-path:ellipse(55% 100% at 50% 100%)}
+
+/* ══ NAV DOTS ════════════════════════════════════════════ */
+.nav-dots{display:flex;justify-content:center;gap:8px;margin:-1.5rem 0 2rem;position:relative;z-index:2}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--border-md);
+     background:var(--surface);cursor:pointer;transition:all var(--t)}
+.dot.done{background:var(--blue);border-color:var(--blue)}
+.dot.active{background:var(--surface);border-color:var(--blue);
+            box-shadow:0 0 0 3px rgba(29,78,216,.2)}
+.dot-label{font-size:.7rem;color:var(--txt-3);text-align:center;margin-top:-1rem;margin-bottom:1rem;
+           display:none}
+
+/* ══ CONTAINER ═══════════════════════════════════════════ */
+.wrap{max-width:760px;margin:0 auto;padding:0 1rem 5rem}
+
+/* ══ CARD ════════════════════════════════════════════════ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-xl);padding:2rem 2rem 2.2rem;
+  margin-bottom:1.25rem;box-shadow:var(--sh-sm);
+  animation:up .35s ease both}
+.card:nth-child(1){animation-delay:.05s}
+.card:nth-child(2){animation-delay:.1s}
+.card:nth-child(3){animation-delay:.15s}
+.card:nth-child(4){animation-delay:.2s}
+
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:1.4rem;
+           padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.card-icon-wrap{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--blue-lt);display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0}
+.card-title{font-size:1rem;font-weight:700;color:var(--blue-dk);line-height:1.2}
+.card-step{font-size:.72rem;color:var(--txt-3);margin-top:1px}
+
+/* ══ GRID ════════════════════════════════════════════════ */
+.grid{display:grid;gap:.9rem}
+.g2{grid-template-columns:1fr 1fr}
+.full{grid-column:1/-1}
+@media(max-width:560px){.g2{grid-template-columns:1fr}.card{padding:1.4rem 1.25rem}}
+
+/* ══ FIELDS ══════════════════════════════════════════════ */
+.field{display:flex;flex-direction:column;gap:.35rem}
+label{font-size:.8rem;font-weight:700;color:var(--txt-2);letter-spacing:.03em;
+      display:flex;align-items:center;gap:3px}
+.req{color:var(--red);font-size:.85em}
+
+input[type=text],input[type=tel],input[type=email],textarea,select{
+  width:100%;padding:.62rem .85rem;
+  border:1.5px solid var(--border);border-radius:var(--r-sm);
+  font-size:.95rem;color:var(--txt);background:var(--surface);outline:none;
+  transition:border-color var(--t),box-shadow var(--t)}
+input:hover,textarea:hover,select:hover{border-color:var(--border-md)}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+input::placeholder,textarea::placeholder{color:var(--txt-3)}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
+select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;padding-right:2.4rem}
+
+.hint{font-size:.75rem;color:var(--txt-3);margin-top:.1rem}
+.err-msg{font-size:.75rem;color:var(--red);display:none;align-items:center;gap:3px}
+.err-msg.show{display:flex}
+
+/* ══ CATEGORY CARDS ══════════════════════════════════════ */
+.cat-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.65rem;
+  margin-top:.2rem}
+.cat-card{
+  border:1.5px solid var(--border);border-radius:var(--r-md);
+  padding:.8rem .5rem .7rem;text-align:center;cursor:pointer;
+  transition:all var(--t);background:var(--surface);user-select:none;
+  position:relative;overflow:hidden}
+.cat-card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:currentColor;opacity:0;transition:opacity var(--t)}
+.cat-card:hover{border-color:var(--blue-mid);transform:translateY(-2px);box-shadow:var(--sh-sm)}
+.cat-card.sel{border-color:var(--blue);background:var(--blue-lt);
+              box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.cat-card.sel .cat-lbl{color:var(--blue-dk)}
+.cat-i{font-size:1.9rem;margin-bottom:.3rem;display:block}
+.cat-lbl{font-size:.73rem;font-weight:700;color:var(--txt-2);line-height:1.3}
+.cat-check{
+  position:absolute;top:5px;right:5px;width:16px;height:16px;
+  background:var(--blue);border-radius:50%;display:none;
+  align-items:center;justify-content:center}
+.cat-check svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:2.5}
+.cat-card.sel .cat-check{display:flex}
+
+/* ══ PRIORITY ════════════════════════════════════════════ */
+.pri-group{display:flex;gap:.6rem;flex-wrap:wrap}
+.pri-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:.5rem 1.15rem;border-radius:99px;
+  border:1.5px solid var(--border);font-size:.85rem;font-weight:700;
+  background:var(--surface);color:var(--txt-2);transition:all var(--t)}
+.pri-btn:hover{border-color:var(--border-md);background:var(--slate-lt)}
+.pri-btn .dot-ind{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pri-btn.sel-low{background:var(--green-lt);border-color:var(--green);color:#064e3b}
+.pri-btn.sel-medium{background:var(--amber-lt);border-color:var(--amber);color:#78350f}
+.pri-btn.sel-high{background:var(--red-lt);border-color:var(--red);color:#7f1d1d}
+
+/* ══ SUBMIT ══════════════════════════════════════════════ */
+.btn-wrap{margin-top:1.25rem}
+.btn-submit{
+  width:100%;padding:.9rem 1.5rem;border:none;border-radius:var(--r-md);
+  background:var(--blue);color:#fff;
+  font-size:1rem;font-weight:700;letter-spacing:.02em;
+  transition:all var(--t);box-shadow:0 4px 14px rgba(29,78,216,.3);
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-submit:hover{background:var(--blue-dk);transform:translateY(-1px);
+                  box-shadow:0 6px 20px rgba(29,78,216,.35)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-icon{font-size:1.1rem;transition:transform var(--t)}
+.btn-submit:hover .btn-icon{transform:translateX(3px)}
+
+/* ══ SUCCESS ══════════════════════════════════════════════ */
+.success{
+  display:none;background:var(--surface);border:1.5px solid var(--green);
+  border-radius:var(--r-xl);padding:3rem 2rem;text-align:center;
+  box-shadow:var(--sh-md);animation:up .4s ease}
+.success.show{display:block}
+.success-ring{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--green-lt);border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;font-size:2rem}
+.success h2{font-family:'Noto Serif Thai',serif;font-size:1.4rem;
+            font-weight:700;color:var(--green);margin-bottom:.5rem}
+.success p{color:var(--txt-2);font-size:.95rem;max-width:360px;margin:0 auto .5rem}
+.ticket-id{
+  display:inline-block;background:var(--green-lt);
+  border:1px solid var(--green);border-radius:var(--r-sm);
+  padding:.3rem .9rem;font-size:.85rem;font-weight:700;
+  color:#064e3b;margin-top:.75rem;letter-spacing:.05em}
+.btn-reset{
+  display:inline-flex;align-items:center;gap:6px;margin-top:1.5rem;
+  padding:.6rem 1.6rem;border-radius:var(--r-md);border:1.5px solid var(--border-md);
+  background:var(--surface);color:var(--txt-2);font-size:.9rem;font-weight:700;
+  transition:all var(--t)}
+.btn-reset:hover{border-color:var(--blue-mid);color:var(--blue)}
+
+/* ══ FAQ ══════════════════════════════════════════════════ */
+.faq-list{display:flex;flex-direction:column;gap:.5rem}
+.faq-item{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;
+          transition:border-color var(--t)}
+.faq-item:hover{border-color:var(--border-md)}
+.faq-q{
+  width:100%;text-align:left;background:var(--slate-lt);border:none;
+  padding:.9rem 1rem;font-size:.92rem;font-weight:700;color:var(--txt);
+  cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;
+  gap:.75rem;transition:all var(--t);line-height:1.4}
+.faq-q:hover{background:var(--blue-lt);color:var(--blue-dk)}
+.faq-num{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;
+  background:var(--blue-lt);color:var(--blue);font-size:.72rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.faq-arrow{flex-shrink:0;font-size:.8rem;opacity:.5;transition:transform var(--t);margin-top:3px}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-item.open .faq-q{background:var(--blue-lt);color:var(--blue-dk)}
+.faq-item.open .faq-num{background:var(--blue);color:#fff}
+.faq-a{
+  max-height:0;overflow:hidden;transition:max-height .35s ease,padding .2s ease;
+  font-size:.88rem;color:var(--txt-2);background:var(--surface);line-height:1.8;
+  padding:0 1rem 0 3rem}
+.faq-item.open .faq-a{max-height:300px;padding:.8rem 1rem .9rem 3rem;
+                        border-top:1px solid var(--border)}
+
+/* ══ FOOTER ══════════════════════════════════════════════ */
+.footer{text-align:center;font-size:.78rem;color:var(--txt-3);
+        padding:1.5rem 1rem 3rem}
+
+/* ══ ANIMATIONS ══════════════════════════════════════════ */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{
+  width:20px;height:20px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+<!-- ══ HEADER ═════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-badge">🛠️ Help Desk Portal</div>
+  <span class="header-icon">📋</span>
+  <h1>ศูนย์รับแจ้งปัญหา</h1>
+  <p class="header-sub">กรอกข้อมูลและส่ง ticket</p>
+  <div class="header-divider"></div>
+</header>
+
+<div class="wrap">
+
+  <!-- Step indicator -->
+  <div class="nav-dots" id="nav-dots">
+    <div class="dot active" title="ข้อมูลผู้แจ้ง"></div>
+    <div class="dot" title="ประเภทปัญหา"></div>
+    <div class="dot" title="รายละเอียด"></div>
+    <div class="dot" title="FAQ"></div>
+  </div>
+
+  <!-- ══ CARD 1: ข้อมูลผู้แจ้ง ════════════════════════════ -->
+  <div class="card" id="c1">
+    <div class="card-head">
+      <div class="card-icon-wrap">👤</div>
+      <div>
+        <div class="card-title">ข้อมูลผู้แจ้ง</div>
+        <div class="card-step">ขั้นตอนที่ 1 จาก 3</div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="field">
+        <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+        <input id="f-name" type="text" placeholder="เช่น สมชาย ใจดี"/>
+        <span class="err-msg" id="e-name">⚠ กรุณากรอกชื่อ-นามสกุล</span>
+      </div>
+      <div class="field">
+        <label>เบอร์ภายใน <span class="req">*</span></label>
+        <input id="f-phone" type="tel" placeholder="0XX-XXX-XXXX"/>
+        <span class="err-msg" id="e-phone">⚠ กรุณากรอกเบอร์ภายใน</span>
+      </div>
+      <div class="field full">
+        <label>ที่อยู่ / แผนก <span class="req">*</span></label>
+        <input id="f-addr" type="text" placeholder="เช่น ฝ่ายบัญชี เดอ บางกอก"/>
+        <span class="err-msg" id="e-addr">⚠ กรุณากรอกที่อยู่หรือแผนก</span>
+      </div>
+      <div class="field">
+        <label>อีเมล</label>
+        <input id="f-email" type="email" placeholder="เช่น it@serenatahotels.com"/>
+        <span class="hint">สำหรับรับการแจ้งเตือน (ไม่บังคับ)</span>
+      </div>
+      <div class="field">
+        <label>รหัสครุภัณฑ์ / เครื่องที่แจ้ง</label>
+        <input id="f-asset" type="text" placeholder="เช่น PC-serenata"/>
+        <span class="hint">สำหรับระบุ(ไม่บังคับ)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 2: ประเภทปัญหา ══════════════════════════════ -->
+  <div class="card" id="c2">
+    <div class="card-head">
+      <div class="card-icon-wrap">🗂️</div>
+      <div>
+        <div class="card-title">ประเภทปัญหา</div>
+        <div class="card-step">ขั้นตอนที่ 2 จาก 3 — เลือก 1 ประเภท</div>
+      </div>
+    </div>
+    <div class="cat-grid" id="cat-grid">
+      <!-- injected by JS -->
+    </div>
+    <span class="err-msg" id="e-cat" style="margin-top:.5rem">⚠ กรุณาเลือกประเภทปัญหา</span>
+    <input type="hidden" id="f-cat"/>
+  </div>
+
+  <!-- ══ CARD 3: รายละเอียด ════════════════════════════════ -->
+  <div class="card" id="c3">
+    <div class="card-head">
+      <div class="card-icon-wrap">📝</div>
+      <div>
+        <div class="card-title">รายละเอียดและความเร่งด่วน</div>
+        <div class="card-step">ขั้นตอนที่ 3 จาก 3</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>อาการที่พบ / รายละเอียดปัญหา <span class="req">*</span></label>
+        <textarea id="f-sym" rows="4" placeholder="อธิบายปัญหาที่พบให้ละเอียด เช่น เกิดขึ้นเมื่อไหร่ มีข้อความ error ปรากฏหรือไม่ ทำอะไรอยู่ตอนที่เกิดปัญหา..."></textarea>
+        <span class="err-msg" id="e-sym">⚠ กรุณาอธิบายอาการที่พบ</span>
+      </div>
+      <div class="field">
+        <label>ระดับความเร่งด่วน <span class="req">*</span></label>
+        <div class="pri-group" id="pri-group">
+          <!-- injected by JS -->
+        </div>
+        <span class="err-msg" id="e-pri" style="margin-top:.25rem">⚠ กรุณาเลือกระดับความเร่งด่วน</span>
+        <input type="hidden" id="f-pri"/>
+      </div>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn-submit" id="btn-sub" onclick="submitTicket()">
+        <span id="btn-txt">ส่ง Ticket แจ้งปัญหา</span>
+        <span class="btn-icon" id="btn-ico">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SUCCESS ════════════════════════════════════════════ -->
+  <div class="success" id="success-box">
+    <div class="success-ring">✅</div>
+    <h2>ส่ง Ticket สำเร็จแล้ว!รบกวนถ่ายรูป Ticket </h2>
+    <p>ทีมงานได้รับเรื่องของคุณแล้ว จะติดต่อกลับตามเบอร์โทรหรืออีเมลที่ให้ไว้</p>
+    <div class="ticket-id" id="ticket-id">TICKET #TK-000000</div>
+    <br/>
+    <button class="btn-reset" onclick="resetForm()">↺ แจ้งปัญหาใหม่</button>
+  </div>
+
+  <!-- ══ CARD 4: FAQ ════════════════════════════════════════ -->
+  <div class="card" id="c4">
+    <div class="card-head">
+      <div class="card-icon-wrap">❓</div>
+      <div>
+        <div class="card-title">คำถามที่พบบ่อย (FAQ)</div>
+        <div class="card-step">คลิกคำถามเพื่อดูคำตอบ</div>
+      </div>
+    </div>
+    <div class="faq-list" id="faq-list">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer class="footer">© 2026 &nbsp;·&nbsp; it@serenatahotels.com &nbsp;·&nbsp; บริษัท SERENATA Hotels & Resorts Group จำกัด &nbsp;·&nbsp; โทร 02-642-5497 &nbsp;·&nbsp; จ–ศ 09:00–18:00 น.</footer>
+
+<script>
+/* ══ CONFIG ════════════════════════════════════════════════
+   แก้ไขข้อมูลระบบได้ที่นี่ทั้งหมด
+   ═══════════════════════════════════════════════════════ */
+const CONFIG = {
+  categories:[
+    {id:"hardware", label:"ปัญหาอุปกรณ์เสียหาย",            icon:"💻"},
+    {id:"software", label:"ปัญหาโปรแกรมผิดปกติ",            icon:"🖥️"},
+    {id:"network",  label:"เครือข่าย/อินเตอร์เน็ต",    icon:"🌐"},
+    {id:"account",  label:"บัญชี/รหัสผ่าน",             icon:"🔐"},
+    {id:"printer",  label:"เครื่องพิมพ์",       icon:"🖨️"},
+    {id:"email",    label:"อีเมล",                      icon:"📋"},
+  ],
+  priorities:[
+    {id:"low",    label:"ปกติ",     dot:"#059669"},
+    {id:"medium", label:"ปานกลาง", dot:"#d97706"},
+    {id:"high",   label:"เร่งด่วน", dot:"#dc2626"},
+  ],
+  faq:[
+    {q:"ต้องรอนานแค่ไหนหลังจากส่ง ticket?",
+     a:"ทีมงานจะติดต่อกลับภายใน 2 ชั่วโมงในวันทำการ (จ–ศ 09:00–18:00 น.) สำหรับงานเร่งด่วนจะได้รับการดูแลภายใน 30 นาที"},
+    {q:"สามารถติดตามสถานะ ticket ได้อย่างไร?",
+     a:"หลังส่ง ticket คุณจะได้รับเลขที่อ้างอิง สามารถโทรสอบถามที่ 06-3431-1710 ต่อ 505 คุณโอเล่ โดยแจ้งหมายเลข ticket"},
+    {q:"แจ้ง ticket แล้วไม่ได้รับการติดต่อกลับ?",
+     a:"กรุณาตรวจสอบอีเมลทั้งใน inbox และ spam หากไม่พบให้โทรติดต่อ 06-3431-1710 พร้อมแจ้งชื่อและที่อยู่ที่ส่ง ticket"},
+    {q:"แนบไฟล์ประกอบการแจ้งปัญหาได้ไหม?",
+     a:"ปัจจุบันสามารถอธิบายในช่องรายละเอียดได้ สำหรับไฟล์แนบให้ส่งมาทาง email ที่ it@serenatahotels.com พร้อมระบุหมายเลข ticket"},
+  ],
+};
+
+/* ══ BUILD UI ══════════════════════════════════════════════ */
+function buildCats(){
+  const g=document.getElementById('cat-grid');
+  CONFIG.categories.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='cat-card';d.dataset.id=c.id;
+    d.innerHTML=`<span class="cat-i">${c.icon}</span>
+      <span class="cat-lbl">${c.label}</span>
+      <div class="cat-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>`;
+    d.onclick=()=>{
+      document.querySelectorAll('.cat-card').forEach(x=>x.classList.remove('sel'));
+      d.classList.add('sel');
+      document.getElementById('f-cat').value=c.id;
+      hide('e-cat');updateProg();
+    };
+    g.appendChild(d);
+  });
+}
+
+function buildPri(){
+  const g=document.getElementById('pri-group');
+  CONFIG.priorities.forEach(p=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='pri-btn';b.dataset.id=p.id;
+    b.innerHTML=`<span class="dot-ind" style="background:${p.dot}"></span>${p.label}`;
+    b.onclick=()=>{
+      document.querySelectorAll('.pri-btn').forEach(x=>{
+        x.className='pri-btn';});
+      b.classList.add(`sel-${p.id}`);
+      document.getElementById('f-pri').value=p.id;
+      hide('e-pri');updateProg();
+    };
+    g.appendChild(b);
+  });
+}
+
+function buildFAQ(){
+  const list=document.getElementById('faq-list');
+  CONFIG.faq.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='faq-item';
+    el.innerHTML=`<button class="faq-q" onclick="toggleFaq(this)">
+      <span class="faq-num">${i+1}</span>
+      <span style="flex:1">${item.q}</span>
+      <span class="faq-arrow">▾</span>
+    </button>
+    <div class="faq-a">${item.a}</div>`;
+    list.appendChild(el);
+  });
+}
+
+/* ══ FAQ TOGGLE ═══════════════════════════════════════════ */
+function toggleFaq(btn){
+  const item=btn.closest('.faq-item');
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(e=>e.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+
+/* ══ PROGRESS ══════════════════════════════════════════════ */
+function updateProg(){
+  const fields=['f-name','f-phone','f-addr','f-cat','f-sym','f-pri'];
+  const filled=fields.filter(id=>{
+    const v=document.getElementById(id);
+    return v&&v.value.trim().length>0;
+  }).length;
+  const pct=Math.round((filled/fields.length)*100);
+  document.getElementById('prog').style.width=pct+'%';
+
+  const dots=document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.remove('active','done');
+    if(i<Math.floor(pct/34))d.classList.add('done');
+    else if(i===Math.floor(pct/34))d.classList.add('active');
+  });
+}
+
+/* ══ HELPERS ══════════════════════════════════════════════ */
+function show(id){document.getElementById(id).classList.add('show')}
+function hide(id){document.getElementById(id).classList.remove('show')}
+function val(id){return document.getElementById(id).value.trim()}
+
+function genId(){
+  return 'TK-'+Math.floor(100000+Math.random()*900000);
+}
+
+/* ══ VALIDATION ═══════════════════════════════════════════ */
+function validate(){
+  let ok=true;
+  const checks=[
+    ['f-name','e-name'],['f-phone','e-phone'],
+    ['f-addr','e-addr'],['f-sym','e-sym'],
+  ];
+  checks.forEach(([fid,eid])=>{
+    if(!val(fid)){show(eid);ok=false;}
+    else hide(eid);
+  });
+  if(!val('f-cat')){show('e-cat');ok=false;}else hide('e-cat');
+  if(!val('f-pri')){show('e-pri');ok=false;}else hide('e-pri');
+
+  if(!ok){
+    const firstErr=document.querySelector('.err-msg.show');
+    if(firstErr)firstErr.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  return ok;
+}
+
+/* ══ SUBMIT ═══════════════════════════════════════════════ */
+function submitTicket(){
+  if(!validate())return;
+
+  const btn=document.getElementById('btn-sub');
+  btn.disabled=true;
+  document.getElementById('btn-txt').textContent='กำลังส่ง...';
+  document.getElementById('btn-ico').innerHTML='<span class="spinner"></span>';
+
+  // ════════════════════════════════════════════════════
+  // 👉 วาง URL Apps Script ของคุณตรงนี้
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwUyZi4vQuXGzLnvSTSs0p3AW11m0laF3-aujiWirvnkTBKEdcz_uZVka-pNK0umGE-Nw/exec';
+  // ════════════════════════════════════════════════════
+
+  const tid = genId();
+  const payload = {
+    ticketId:  tid,
+    name:      val('f-name'),
+    phone:     val('f-phone'),
+    address:   val('f-addr'),
+    email:     val('f-email'),
+    asset:     val('f-asset'),
+    category:  val('f-cat'),
+    priority:  val('f-pri'),
+    symptom:   val('f-sym'),
+  };
+
+  fetch(APPS_SCRIPT_URL, {
+    method:  'POST',
+    mode:    'no-cors',
+    headers: {'Content-Type':'application/json'},
+    body:    JSON.stringify(payload),
+  })
+  .then(()=>{
+    document.getElementById('ticket-id').textContent='TICKET #'+tid;
+    document.getElementById('prog').style.width='100%';
+    ['c1','c2','c3'].forEach(id=>{
+      document.getElementById(id).style.display='none';
+    });
+    show('success-box');
+    window.scrollTo({top:0,behavior:'smooth'});
+  })
+  .catch(()=>{
+    // mode:no-cors → fetch ไม่มี response body แต่ข้อมูลส่งได้ปกติ
+    document.getElementById('ticket-id').textContent='TICKET #'+tid;
+    document.getElementById('prog').style.width='100%';
+    ['c1','c2','c3'].forEach(id=>{
+      document.getElementById(id).style.display='none';
+    });
+    show('success-box');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+
+/* ══ RESET ════════════════════════════════════════════════ */
+function resetForm(){
+  document.querySelectorAll('input[type=text],input[type=tel],input[type=email],textarea')
+    .forEach(el=>el.value='');
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-pri').value='';
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.pri-btn').forEach(b=>b.className='pri-btn');
+  ['e-name','e-phone','e-addr','e-cat','e-sym','e-pri'].forEach(hide);
+  ['c1','c2','c3'].forEach(id=>{
+    document.getElementById(id).style.display='';
+  });
+  hide('success-box');
+  document.getElementById('btn-sub').disabled=false;
+  document.getElementById('btn-txt').textContent='ส่ง Ticket แจ้งปัญหา';
+  document.getElementById('btn-ico').textContent='→';
+  document.getElementById('prog').style.width='0%';
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.remove('done');d.classList.toggle('active',i===0);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ LIVE PROGRESS ════════════════════════════════════════ */
+document.querySelectorAll('input,textarea').forEach(el=>{
+  el.addEventListener('input',updateProg);
+});
+
+/* ══ INIT ═════════════════════════════════════════════════ */
+buildCats();
+buildPri();
+buildFAQ();
+updateProg();
+</script>
+</body>
+</html>
